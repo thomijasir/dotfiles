@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Ensure sbin directories are in PATH for non-root users (swapon, sysctl, etc.)
+export PATH="/usr/sbin:/sbin:$PATH"
+
 echo "📦 Setting up swapfile..."
 
 SWAPFILE="/swapfile"
+SYSCTL_CONF="/etc/sysctl.d/99-swap.conf"
 MAX_SWAP_MB=16384
 SUDO=()
 
@@ -12,7 +16,6 @@ if [[ "$EUID" -ne 0 ]]; then
 fi
 
 DETECTED_RAM_MB=$(awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo)
-
 ROUNDED_RAM_MB=""
 
 for SIZE in 512 1024 2048 3072 4096 6144 8192 12288 16384 24576 32768 49152 65536; do
@@ -40,8 +43,9 @@ echo "Detected RAM: ${DETECTED_RAM_MB}MB"
 echo "Rounded VPS RAM: ${ROUNDED_RAM_MB}MB"
 echo "Target swap size: ${SWAP_MB}MB"
 
-if swapon --show | awk '{print $1}' | grep -qx "$SWAPFILE"; then
-  CURRENT_SWAP_SIZE=$(swapon --show --bytes --noheadings --output SIZE "$SWAPFILE" | awk '{print int($1 / 1024 / 1024)}')
+if swapon --show=NAME --noheadings | grep -qx "$SWAPFILE"; then
+  # Round to nearest MB to account for the 4KB swap header
+  CURRENT_SWAP_SIZE=$(swapon --show=SIZE --bytes --noheadings "$SWAPFILE" | awk '{print int(($1 / 1024 / 1024) + 0.5)}')
   echo "Swapfile already active at $SWAPFILE"
   echo "Current swap size: ${CURRENT_SWAP_SIZE}MB"
 
@@ -73,14 +77,14 @@ if ! grep -qE "^${SWAPFILE}[[:space:]]" /etc/fstab; then
   echo "$SWAPFILE none swap sw 0 0" | "${SUDO[@]}" tee -a /etc/fstab >/dev/null
 fi
 
-"${SUDO[@]}" sysctl vm.swappiness=10
-"${SUDO[@]}" sysctl vm.vfs_cache_pressure=50
+# Write a clean drop-in config instead of editing /etc/sysctl.conf
+"${SUDO[@]}" mkdir -p /etc/sysctl.d
+"${SUDO[@]}" tee "$SYSCTL_CONF" >/dev/null <<'EOF'
+vm.swappiness=10
+vm.vfs_cache_pressure=50
+EOF
 
-"${SUDO[@]}" sed -i '/^vm.swappiness=/d' /etc/sysctl.conf
-"${SUDO[@]}" sed -i '/^vm.vfs_cache_pressure=/d' /etc/sysctl.conf
-
-echo "vm.swappiness=10" | "${SUDO[@]}" tee -a /etc/sysctl.conf >/dev/null
-echo "vm.vfs_cache_pressure=50" | "${SUDO[@]}" tee -a /etc/sysctl.conf >/dev/null
+"${SUDO[@]}" sysctl --load="$SYSCTL_CONF"
 
 echo "✅ Swap setup complete!"
 free -h
