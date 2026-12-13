@@ -17,8 +17,8 @@ services:
       - INFO=1 # Basic Docker daemon info (many SDKs check this on connect)
       - PING=1 # Healthcheck /_ping
       - VERSION=1 # API version negotiation
+      - EXEC=1 # Allow Docker Exec
       # Keep everything else explicitly blocked
-      - EXEC=0
       - BUILD=0
       - COMMIT=0
       - NETWORKS=0 # Set to 1 only if your app creates/attaches custom networks
