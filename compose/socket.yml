@@ -1,0 +1,34 @@
+# Safe Expose Docker API via socket_proxy
+services:
+  socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: socket-proxy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /run
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - LOG_LEVEL=warning
+      - POST=1 # Required for creating containers, pulling images, and deleting containers
+      - CONTAINERS=1 # Create, start, stop, inspect, and delete containers
+      - IMAGES=1 # Pull, list, and delete images
+      - INFO=1 # Basic Docker daemon info (many SDKs check this on connect)
+      - PING=1 # Healthcheck /_ping
+      - VERSION=1 # API version negotiation
+      # Keep everything else explicitly blocked
+      - EXEC=0
+      - BUILD=0
+      - COMMIT=0
+      - NETWORKS=0 # Set to 1 only if your app creates/attaches custom networks
+      - VOLUMES=0 # Set to 1 only if your app creates/manages named volumes
+      - AUTH=0 # Set to 1 only if your app authenticates to private registries
+      - SECRETS=0
+      - SERVICES=0
+      - SWARM=0
+      - SYSTEM=0
+      - TASKS=0
+    ports:
+      # Bind ONLY to your Tailscale IP so LAN/public traffic cannot reach it
+      - "${TAILSCALE_IP:?TAILSCALE_IP must be set}:2375:2375"

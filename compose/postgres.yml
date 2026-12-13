@@ -1,8 +1,8 @@
 name: pgdb
 services:
   # 1. The Database
-  app:
-    container_name: app
+  pgdb:
+    container_name: pgdb
     image: postgres:18-alpine
     restart: unless-stopped
     environment:
