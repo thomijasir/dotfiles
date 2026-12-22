@@ -25,16 +25,5 @@ services:
       #
       # Only show containers matching a filter. See https://dozzle.dev/guide/filters
       # - DOZZLE_FILTER=label=com.example.app
-  # dozzle-agent:
-  #   image: amir20/dozzle:latest
-  #   command: agent
-  #   container_name: dozzle-agent
-  #   restart: unless-stopped
-  #   environment:
-  #     - DOZZLE_HOSTNAME=tencent-hk-01 # Friendly name shown in Dozzle UI
-  #   volumes:
-  #     - /var/run/docker.sock:/var/run/docker.sock:ro
-  #   ports:
-  #     - "7007:7007"
 volumes:
   dozzle_data:

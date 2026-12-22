@@ -1,0 +1,16 @@
+services:
+  dozzle-agent:
+    image: amir20/dozzle:latest
+    container_name: dozzle-agent
+    command: agent
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle_agent_data:/data
+    ports:
+      - "7007:7007"
+    environment:
+      - DOZZLE_HOSTNAME=venx
+
+volumes:
+  dozzle_agent_data:

@@ -13,7 +13,6 @@ services:
       - MYSQL_PASSWORD=secure_database_password # Change this
       - MYSQL_DATABASE=nextcloud
       - MYSQL_USER=nextcloud
-
   redis:
     image: redis:alpine
     container_name: nextcloud_redis
