@@ -3,6 +3,8 @@ services:
   # 1. The Database
   pgdb:
     image: postgis/postgis:17-3.6-alpine
+    labels:
+      dev.dozzle.update: "off"
     container_name: pgdb
     restart: unless-stopped
     environment:
@@ -24,6 +26,8 @@ services:
   # 2. Web UI for Database (pgAdmin)
   pgadmin:
     image: dpage/pgadmin4:9
+    labels:
+      dev.dozzle.update: "off"
     container_name: pgadmin
     restart: unless-stopped
     depends_on:

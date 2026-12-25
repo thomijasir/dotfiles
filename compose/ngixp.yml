@@ -33,7 +33,8 @@ services:
       - 80:80
       - 443:443
     labels:
-      - com.github.nginx-proxy.nginx
+      dev.dozzle.update: "off"
+      com.github.nginx-proxy.nginx: ""
     networks:
       - nginx_net
     volumes:
@@ -48,6 +49,8 @@ services:
 
   acme-companion:
     image: nginxproxy/acme-companion
+    labels:
+      dev.dozzle.update: "off"
     container_name: nginx-proxy-acme
     environment:
       - DEFAULT_EMAIL=${ACME_EMAIL:-dev@domain.com}

@@ -2,8 +2,10 @@ name: pgdb
 services:
   # 1. The Database
   pgdb:
-    container_name: pgdb
     image: postgres:18-alpine
+    labels:
+      dev.dozzle.update: "off"
+    container_name: pgdb
     restart: unless-stopped
     environment:
       POSTGRES_USER: admin
